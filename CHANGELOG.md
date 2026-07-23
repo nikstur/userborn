@@ -4,6 +4,9 @@
 
 - Added `expires` to set the account expiration date in `/etc/shadow` so PAM
   denies login after that date.
+- Dynamic allocation ranges for normal UIDs/GIDs are now configurable via
+  `normalUidRange`/`normalGidRange` (default: 1000 to 29999), mirroring
+  `UID_MIN`/`UID_MAX`/`GID_MIN`/`GID_MAX` from login.defs.
 - Added a JSON schema that specifies the configuration format.
 - A `hashedPasswordFile` that cannot be read no longer prevents the user from
   being created (#68). Userborn now logs a warning and creates the user with a
