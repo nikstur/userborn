@@ -1,6 +1,6 @@
 [package]
 name = "userborn"
-version = "1.0.1"
+version = "1.1.0"
 description = "Declaratively bear (manage) Linux users and groups"
 homepage = "https://github.com/nikstur/userborn"
 repository = "https://github.com/nikstur/userborn"
