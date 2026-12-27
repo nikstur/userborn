@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 - Added `expires` to set the account expiration date in `/etc/shadow` so PAM
   denies login after that date.

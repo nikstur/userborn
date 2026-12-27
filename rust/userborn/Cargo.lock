@@ -431,7 +431,7 @@ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 
 [[package]]
 name = "userborn"
-version = "1.0.1"
+version = "1.1.0"
 dependencies = [
  "anyhow",
  "env_logger",
@@ -452,9 +452,9 @@ checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
 
 [[package]]
 name = "xcrypt"
-version = "0.3.2"
+version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a255ff75473d15844ea6e010e9b6aefd598c05e066780017af71cafc5b1bacaf"
+checksum = "9c84a2a126965ef4a50c9f6ebd715db1c95c3ee3dd9e64d645f11e1973d5bf79"
 dependencies = [
  "xcrypt-sys",
 ]
