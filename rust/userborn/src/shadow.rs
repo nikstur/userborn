@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use anyhow::{Context, Result, anyhow, bail};
+use anyhow::{Context, Result, bail};
 
 use crate::{fs::FromBuffer, passwd::Passwd};
 
@@ -30,7 +30,8 @@ impl Entry {
         hashed_password: Option<String>,
         expires: Option<&str>,
     ) -> Result<Self> {
-        let account_expiration_date = expiration_field(expires, &name)?;
+        let account_expiration_date = expiration_field(expires)
+            .with_context(|| format!("Invalid expiration date for user: {name}"))?;
         Ok(Self {
             name,
             password: hashed_password.unwrap_or(PASSWORD_LOCKED_AND_INVALID.into()),
@@ -52,7 +53,8 @@ impl Entry {
             log::info!("Updating password of user {}...", self.name);
             self.password = password;
         }
-        let account_expiration_date = expiration_field(expires, &self.name)?;
+        let account_expiration_date = expiration_field(expires)
+            .with_context(|| format!("Invalid expiration date for user: {}", self.name))?;
         if self.account_expiration_date != account_expiration_date {
             log::info!("Updating expiration date of user {}...", self.name);
             self.account_expiration_date = account_expiration_date;
@@ -181,29 +183,33 @@ impl FromBuffer for Shadow {
     }
 }
 
+/// Convert a date in the YYYY-MM-DD format to the format expected by the shadow(5) expires field.
+///
 /// shadow(5) expiration field: days since epoch, or empty for "never".
-fn expiration_field(expires: Option<&str>, name: &str) -> Result<String> {
-    expires
-        .map(|date| {
-            days_since_epoch(date)
-                .map(|d| d.to_string())
-                .with_context(|| format!("Invalid expiration date {date:?} for user {name}"))
-        })
-        .transpose()
-        .map(Option::unwrap_or_default)
+///
+/// If expires is `None`, returns an empty string.
+fn expiration_field(expires: Option<&str>) -> Result<String> {
+    let Some(date) = expires else {
+        return Ok(String::new());
+    };
+    days_since_epoch(date)
+        .map(|d| d.to_string())
+        .with_context(|| format!("Failed to convert date to days since epoch: {date}"))
 }
 
+/// Convert a date in YYYY-MM-DD format into the number of days since the epoch.
+///
+/// See <http://howardhinnant.github.io/date_algorithms.html#days_from_civil>
 fn days_since_epoch(date: &str) -> Result<i64> {
     let mut parts = date.splitn(3, '-').map(str::parse::<i64>);
     let (Some(Ok(year)), Some(Ok(month)), Some(Ok(day)), None) =
         (parts.next(), parts.next(), parts.next(), parts.next())
     else {
-        bail!("expected format YYYY-MM-DD");
+        bail!("Date is not in expected format (YYYY-MM-DD): {date}");
     };
     if !(1..=12).contains(&month) || !(1..=days_in_month(year, month)).contains(&day) {
-        return Err(anyhow!("date does not exist"));
+        bail!("Date is not valid: {date}");
     }
-    // http://howardhinnant.github.io/date_algorithms.html#days_from_civil
     let y = if month <= 2 { year - 1 } else { year };
     let era = y.div_euclid(400);
     let yoe = y.rem_euclid(400);
