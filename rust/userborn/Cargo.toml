@@ -24,6 +24,7 @@ schemars = { version = "1.2.2", features = [ "preserve_order" ], optional = true
 [dev-dependencies]
 indoc = "2.0.7"
 expect-test = "1.5.1"
+hegeltest = "0.54.10"
 
 [profile.release]
 opt-level = "s"
