@@ -258,6 +258,7 @@ mod tests {
     use super::*;
 
     use expect_test::expect;
+    use hegel::{TestCase, generators as gs, generators::temporal::Date};
     use indoc::indoc;
 
     #[test]
@@ -329,6 +330,13 @@ mod tests {
                 "{invalid} should be rejected"
             );
         }
+    }
+
+    #[hegel::test]
+    fn expiration_date_arbitrary(tc: TestCase) {
+        let date = tc.draw(gs::temporal::dates().min_value(Date::new(1970, 1, 2)));
+        let r = days_since_epoch(&format!("{}-{}-{}", date.year, date.month, date.day));
+        assert!(r.is_ok_and(|days| days > 0));
     }
 
     #[test]
